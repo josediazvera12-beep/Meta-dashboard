@@ -1,0 +1,221 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meta Dashboard — FisioMed Group</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@700;800&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'DM Mono','Courier New',monospace;background:#0a0a0f;color:#e8e8f0;min-height:100vh}
+  header{background:#0d0d14;border-bottom:1px solid #1e1e2e;padding:16px 24px;display:flex;align-items:center;justify-content:space-between}
+  .logo{width:34px;height:34px;background:linear-gradient(135deg,#00e5a0,#0088ff);border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;color:#0a0a0f;font-size:16px}
+  .brand{margin-left:12px}
+  .brand h1{font-family:'Syne',sans-serif;font-weight:800;font-size:14px;letter-spacing:-0.5px}
+  .brand p{font-size:10px;color:#444;margin-top:2px}
+  .btn{background:#00e5a0;border:none;color:#0a0a0f;font-family:'DM Mono',monospace;font-size:12px;font-weight:500;cursor:pointer;padding:10px 20px;border-radius:8px;transition:background .2s}
+  .btn:hover{background:#00ffb3}
+  .btn:disabled{background:#1a2a22;color:#2a4a3a;cursor:not-allowed}
+  main{padding:24px}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
+  .kpi{background:linear-gradient(135deg,#111118,#16161f);border:1px solid #1e1e2e;border-radius:12px;padding:20px;transition:border-color .2s}
+  .kpi:hover{border-color:#00e5a0}
+  .kpi-label{font-size:9px;color:#444;letter-spacing:1px;margin-bottom:8px}
+  .kpi-value{font-family:'Syne',sans-serif;font-weight:800;font-size:26px;line-height:1}
+  .tabs{display:flex;gap:4px;margin-bottom:16px}
+  .tab{background:none;border:none;color:#555;font-family:'DM Mono',monospace;font-size:11px;cursor:pointer;padding:8px 14px;border-radius:6px;transition:all .2s}
+  .tab.active{background:#1e1e2e;color:#00e5a0}
+  .card{background:#111118;border:1px solid #1e1e2e;border-radius:12px}
+  .campaign{background:#111118;border:1px solid #1e1e2e;border-radius:10px;padding:16px;margin-bottom:10px;transition:border-color .2s}
+  .campaign:hover{border-color:#2a2a3e}
+  .campaign-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px}
+  .campaign-name{font-family:'Syne',sans-serif;font-weight:700;font-size:13px;margin-bottom:3px}
+  .campaign-meta{font-size:10px;color:#444}
+  .badge{font-size:10px;padding:4px 10px;border-radius:20px;white-space:nowrap}
+  .metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+  .metric-label{font-size:9px;color:#444;margin-bottom:3px}
+  .metric-value{font-size:13px;color:#c8c8e0}
+  .campaign-footer{margin-top:10px;padding-top:10px;border-top:1px solid #1a1a28;font-size:10px;color:#444}
+  .log-box{background:#111118;border:1px solid #1e1e2e;border-radius:12px;padding:20px;margin-bottom:20px}
+  .log-title{font-size:9px;color:#444;letter-spacing:1px;margin-bottom:12px}
+  .log-line{font-size:11px;padding:3px 0}
+  .error-box{padding:16px;background:#1a0a0a;border:1px solid #ff3333;border-radius:10px;font-size:12px;color:#ff6666;margin-bottom:20px}
+  .empty{text-align:center;padding:60px 20px;color:#333;font-size:12px}
+  table{width:100%;border-collapse:collapse;font-size:11px}
+  th{padding:12px 14px;text-align:left;color:#444;font-weight:400;font-size:9px;letter-spacing:1px;border-bottom:1px solid #1e1e2e;background:#0d0d14;white-space:nowrap}
+  td{padding:10px 14px;border-bottom:1px solid #16161f}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .spin{display:inline-block;animation:spin 1s linear infinite}
+  footer{text-align:center;font-size:10px;color:#1a1a28;padding:32px}
+</style>
+</head>
+<body>
+
+<header>
+  <div style="display:flex;align-items:center">
+    <div class="logo">M</div>
+    <div class="brand">
+      <h1>META DASHBOARD</h1>
+      <p>FisioMed Group · Medical Aesthetics by FisioMed</p>
+    </div>
+  </div>
+  <button class="btn" id="loadBtn" onclick="loadData()">↻ CARGAR DATOS</button>
+</header>
+
+<main>
+  <div id="empty" class="empty">
+    <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:20px;color:#1e3028;margin-bottom:12px">DASHBOARD CONECTADO</div>
+    <p style="margin-bottom:32px">Presiona el botón para cargar campañas y métricas en tiempo real.</p>
+    <button class="btn" onclick="loadData()" style="font-size:14px;padding:14px 32px">CARGAR DATOS DE META</button>
+  </div>
+  <div id="logBox" class="log-box" style="display:none">
+    <div class="log-title">CONEXIÓN META API</div>
+    <div id="logLines"></div>
+  </div>
+  <div id="errorBox" class="error-box" style="display:none"></div>
+  <div id="dashboard" style="display:none">
+    <div class="kpis">
+      <div class="kpi"><div class="kpi-label">GASTO TOTAL (30D)</div><div class="kpi-value" id="kpiSpend" style="color:#00e5a0">—</div></div>
+      <div class="kpi"><div class="kpi-label">IMPRESIONES</div><div class="kpi-value" id="kpiImp" style="color:#4fc3f7">—</div></div>
+      <div class="kpi"><div class="kpi-label">CLICS</div><div class="kpi-value" id="kpiClicks" style="color:#f5a623">—</div></div>
+      <div class="kpi"><div class="kpi-label">CAMPAÑAS ACTIVAS</div><div class="kpi-value" id="kpiActive" style="color:#c084fc">—</div></div>
+    </div>
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('campaigns',this)">CAMPAÑAS</button>
+      <button class="tab" onclick="switchTab('table',this)">MÉTRICAS</button>
+    </div>
+    <div id="campaigns"></div>
+    <div id="table" style="display:none" class="card"><table><thead><tr><th>CAMPAÑA</th><th>ESTADO</th><th>GASTO</th><th>IMP.</th><th>ALCANCE</th><th>CLICS</th><th>CTR</th><th>CPM</th><th>CPC</th></tr></thead><tbody id="tableBody"></tbody></table></div>
+  </div>
+</main>
+<footer>FisioMed Group · Meta Marketing API v25.0</footer>
+
+<script>
+const TOKEN = "EAAW7OAyMNtgBRVfOvoPkAcYtu6JsswGqlV8amqLti0bYFzeRoN8qfTDTY87bvWQuIt4uZCjDM86ondTQnfZB2lBKQm3oRbgbGGpH9AsrWGsiMyotYrmWIunbMuU6fwQqT8s6wW8re8vj3eFunTNtKwxcgxP8KYC3KCxTw08q3yUDeShNzucwKaIbLYjnAjyY6RSnsWSnYPQlRWP980f7dbHvwFZBtvUx6zyX0f5pUyX4qeo8AxRFeYMZA0irXZCKXsUKZCRZCnr3NYjcF9BZCEtra0HByOO8GPHT";
+const BASE = "https://graph.facebook.com/v25.0";
+let allCampaigns = [], allInsights = {};
+
+const $ = id => document.getElementById(id);
+const fmt = n => n != null ? Number(n).toLocaleString("en-US") : "—";
+const fmtM = n => n != null ? "$"+Number(n).toFixed(2) : "—";
+const sColor = s => ({ACTIVE:"#00e5a0",PAUSED:"#f5a623",IN_PROCESS:"#4fc3f7",WITH_ISSUES:"#ff5252"}[s]||"#888");
+
+function log(msg, color="#555"){
+  $("logBox").style.display="block";
+  const d=document.createElement("div");
+  d.className="log-line";d.style.color=color;d.textContent=msg;
+  $("logLines").appendChild(d);
+}
+
+function showError(msg){
+  $("errorBox").style.display="block";
+  $("errorBox").innerHTML="⚠ "+msg+"<div style='margin-top:8px;color:#884444;font-size:10px'>Posible causa: token expirado. Regenera el token en Graph API Explorer.</div>";
+}
+
+async function mFetch(endpoint){
+  const sep=endpoint.includes("?")?"&":"?";
+  const r=await fetch(BASE+endpoint+sep+"access_token="+TOKEN);
+  if(!r.ok) throw new Error("HTTP "+r.status);
+  return r.json();
+}
+
+async function loadData(){
+  const btn=$("loadBtn");
+  btn.disabled=true;btn.innerHTML='<span class="spin">↻</span> CARGANDO...';
+  $("logLines").innerHTML="";$("errorBox").style.display="none";$("dashboard").style.display="none";$("empty").style.display="none";
+  allCampaigns=[];allInsights={};
+  try{
+    log("Autenticando con Meta...");
+    const me=await mFetch("/me?fields=name,id");
+    if(me.error) throw new Error(me.error.message);
+    log("✓ Usuario: "+me.name,"#00e5a0");
+
+    log("Obteniendo cuentas publicitarias...");
+    const accs=await mFetch("/me/adaccounts?fields=id,name,account_status,currency,amount_spent");
+    if(accs.error) throw new Error(accs.error.message);
+    log("✓ Cuentas: "+(accs.data?.length||0),"#00e5a0");
+
+    for(const acc of (accs.data||[])){
+      log("Cargando: "+acc.name+"...");
+      const camps=await mFetch("/"+acc.id+"/campaigns?fields=id,name,status,objective,daily_budget,lifetime_budget,stop_time");
+      for(const c of (camps.data||[])){
+        c._account=acc.name;allCampaigns.push(c);
+        try{
+          const ins=await mFetch("/"+c.id+"/insights?fields=impressions,reach,spend,clicks,cpm,cpc,ctr&date_preset=last_30d");
+          if(ins.data?.[0]) allInsights[c.id]=ins.data[0];
+        }catch{}
+      }
+    }
+    log("✓ "+allCampaigns.length+" campañas cargadas","#00e5a0");
+    renderDashboard();
+  }catch(e){
+    showError(e.message);
+  }finally{
+    btn.disabled=false;btn.innerHTML="↻ CARGAR DATOS";
+  }
+}
+
+function renderDashboard(){
+  const totalSpend=allCampaigns.reduce((s,c)=>s+parseFloat(allInsights[c.id]?.spend||0),0);
+  const totalImp=allCampaigns.reduce((s,c)=>s+parseInt(allInsights[c.id]?.impressions||0),0);
+  const totalClicks=allCampaigns.reduce((s,c)=>s+parseInt(allInsights[c.id]?.clicks||0),0);
+  const active=allCampaigns.filter(c=>c.status==="ACTIVE").length;
+  $("kpiSpend").textContent=fmtM(totalSpend);
+  $("kpiImp").textContent=fmt(totalImp);
+  $("kpiClicks").textContent=fmt(totalClicks);
+  $("kpiActive").textContent=active+"/"+allCampaigns.length;
+
+  // Campaigns
+  const campDiv=$("campaigns");campDiv.innerHTML="";
+  if(!allCampaigns.length){campDiv.innerHTML='<div class="empty">No se encontraron campañas</div>';return;}
+  for(const c of allCampaigns){
+    const ins=allInsights[c.id];const sc=sColor(c.status);
+    const footer=(c.daily_budget||c.lifetime_budget||c.stop_time)?`
+      <div class="campaign-footer">
+        ${c.daily_budget?'Diario: <b style="color:#888">'+fmtM(c.daily_budget/100)+'</b>':''}
+        ${c.lifetime_budget?' · Total: <b style="color:#888">'+fmtM(c.lifetime_budget/100)+'</b>':''}
+        ${c.stop_time?' · Fin: <b style="color:#888">'+new Date(c.stop_time).toLocaleDateString("es-PR")+'</b>':''}
+      </div>`:'';
+    campDiv.innerHTML+=`<div class="campaign">
+      <div class="campaign-header">
+        <div><div class="campaign-name">${c.name}</div><div class="campaign-meta">${c._account} · ${c.objective||''}</div></div>
+        <span class="badge" style="color:${sc};background:${sc}15;border:1px solid ${sc}30">● ${c.status}</span>
+      </div>
+      <div class="metrics">
+        <div><div class="metric-label">GASTO</div><div class="metric-value">${fmtM(ins?.spend)}</div></div>
+        <div><div class="metric-label">IMP.</div><div class="metric-value">${fmt(ins?.impressions)}</div></div>
+        <div><div class="metric-label">ALCANCE</div><div class="metric-value">${fmt(ins?.reach)}</div></div>
+        <div><div class="metric-label">CLICS</div><div class="metric-value">${fmt(ins?.clicks)}</div></div>
+        <div><div class="metric-label">CPM</div><div class="metric-value">${ins?.cpm?"$"+parseFloat(ins.cpm).toFixed(2):"—"}</div></div>
+      </div>${footer}</div>`;
+  }
+
+  // Table
+  const tb=$("tableBody");tb.innerHTML="";
+  for(const c of allCampaigns){
+    const ins=allInsights[c.id];const sc=sColor(c.status);
+    tb.innerHTML+=`<tr>
+      <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${c.name}</td>
+      <td style="color:${sc};font-size:10px">● ${c.status}</td>
+      <td style="color:#00e5a0">${fmtM(ins?.spend)}</td>
+      <td>${fmt(ins?.impressions)}</td>
+      <td>${fmt(ins?.reach)}</td>
+      <td>${fmt(ins?.clicks)}</td>
+      <td>${ins?.ctr?parseFloat(ins.ctr).toFixed(2)+"%":"—"}</td>
+      <td>${ins?.cpm?"$"+parseFloat(ins.cpm).toFixed(2):"—"}</td>
+      <td>${ins?.cpc?"$"+parseFloat(ins.cpc).toFixed(2):"—"}</td>
+    </tr>`;
+  }
+  $("dashboard").style.display="block";
+}
+
+function switchTab(name,btn){
+  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+  btn.classList.add("active");
+  $("campaigns").style.display=name==="campaigns"?"block":"none";
+  $("table").style.display=name==="table"?"block":"none";
+}
+</script>
+</body>
+</html>
